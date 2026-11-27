@@ -2,6 +2,8 @@
 
 Site protótipo de um estúdio de jogos **fictício** do Recife, feito pela Apolo Studio como peça de portfólio.
 
+**Ao vivo:** https://kevinhsdev.github.io/ladrilho-games/ (publicado pelo GitHub Actions a cada push no `main`)
+
 A ideia em uma frase: **o console é o hero**. Um console portátil em 3D, feito todo em código, chega girando e assenta na frente de uma parede de azulejos. Rolando a página, a câmera mergulha na tela e cada jogo do estúdio vira um mundo 3D de verdade em pixel art. Entre um jogo e outro, o cartucho sai da fenda e o próximo encaixa.
 
 Não há vídeo nem foto de cena: tudo o que se move é geometria e shader rodando ao vivo. O site inteiro pesa menos de 1 MB.
