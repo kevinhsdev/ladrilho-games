@@ -52,14 +52,6 @@ p { margin: 0; text-wrap: pretty; }
 .is-pronto .carga { opacity: 0; visibility: hidden; }
 
 /* ---------- camadas fixas ---------- */
-.letreiro { position: fixed; inset: 0; z-index: 0; display: grid; place-items: center; pointer-events: none; perspective: 900px; overflow: hidden; }
-.letreiro span {
-  font: 800 clamp(5rem, 23vw, 26rem)/.8 var(--titulo); letter-spacing: -.06em; color: transparent;
-  -webkit-text-stroke: 1.5px rgba(242, 237, 227, .1);
-  background: linear-gradient(180deg, rgba(36, 69, 255, .35), rgba(36, 69, 255, 0) 70%); -webkit-background-clip: text; background-clip: text;
-  transform: rotateY(calc(var(--mx, 0) * -10deg)) rotateX(calc(var(--my, 0) * 6deg)) translateY(-4vh);
-  opacity: var(--letreiro, 1); will-change: transform;
-}
 .palco3d, .mergulho { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .palco3d { z-index: 1; }
 .mergulho { z-index: 2; opacity: 0; image-rendering: pixelated; }
@@ -149,7 +141,8 @@ body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-event
 .cultura > div { padding: 24px; border-radius: 16px; background: rgba(21, 20, 28, .04); border: 1px solid var(--linha); }
 .sub { font-size: 1.6rem; margin-bottom: 24px; }
 .equipe { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
-.equipe canvas { width: 100%; aspect-ratio: 1; height: auto; image-rendering: pixelated; border-radius: 12px; margin-bottom: 12px; background: var(--noite); }
+.equipe canvas { width: 100%; aspect-ratio: 1; height: auto; image-rendering: pixelated; border-radius: 12px; margin-bottom: 12px; background: var(--noite); transition: transform .4s var(--ease), box-shadow .4s var(--ease); }
+@media (hover: hover) { .equipe li:hover canvas { transform: translateY(-6px) rotate(-1.5deg); box-shadow: 0 6px 0 var(--cobalto); } }
 .equipe b { display: block; font-weight: 600; }
 .equipe span { font-size: .88rem; color: var(--suave); }
 
@@ -186,6 +179,22 @@ body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-event
 .rodape.is-visto .letra i:not(.on) { opacity: .14; }
 .rodape__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; font-size: .88rem; color: rgba(242, 237, 227, .6); border-top: 1px solid rgba(242, 237, 227, .14); padding-top: 22px; }
 
+/* entradas em cascata no papel */
+.revela > * { transform: translateY(26px); opacity: 0; transition: transform .9s var(--ease), opacity .9s var(--ease); }
+.revela.is-visto > * { transform: none; opacity: 1; }
+.revela.is-visto > :nth-child(2) { transition-delay: .08s; } .revela.is-visto > :nth-child(3) { transition-delay: .16s; }
+.revela.is-visto > :nth-child(4) { transition-delay: .24s; } .revela.is-visto > :nth-child(5) { transition-delay: .32s; }
+.revela.is-visto > :nth-child(6) { transition-delay: .4s; }
+.equipe.revela > * { transform: translateY(26px) scale(.96); }
+
+/* faixa de azulejos na entrada do papel: viram de creme para cobalto com a rolagem */
+.faixa { display: grid; grid-template-columns: repeat(32, 1fr); gap: 6px; padding: 18px var(--margem) 0; perspective: 600px; }
+.faixa i { aspect-ratio: 1; border-radius: 4px; background: var(--tinta); opacity: .9;
+  --k: clamp(0, calc(var(--v, 0) * 1.6 - var(--i) / 32 * .6), 1);
+  transform: rotateX(calc(var(--k) * 180deg)); transition: background-color 0s; }
+.faixa i { background: color-mix(in srgb, var(--cobalto) calc(var(--k) * 100%), rgba(21, 20, 28, .12)); }
+.faixa i.a { background: color-mix(in srgb, var(--acento) calc(var(--k) * 100%), rgba(21, 20, 28, .12)); }
+
 /* ---------- celular ---------- */
 @media (max-width: 860px) {
   .nav__trilho, .nav__cta { display: none; }
@@ -207,6 +216,8 @@ body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-event
   .lista__info { grid-column: 1; grid-row: 2; }
   .imprensa { flex-direction: column; align-items: start; }
   .letra i { width: 3.4vw; }
+  .faixa { grid-template-columns: repeat(16, 1fr); gap: 4px; }
+  .faixa i:nth-child(n+17) { display: none; }
 }
 
 /* ---------- movimento reduzido e sem WebGL: tudo no fluxo, nada esperando animação ---------- */
@@ -218,7 +229,7 @@ body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-event
 :is(.estatico, .no-js) .ficha, :is(.estatico, .no-js) .cap--ferro { justify-self: start; }
 :is(.estatico, .no-js) .ficha--dir { justify-self: end; }
 :is(.estatico, .no-js) .dica, :is(.estatico, .no-js) .mergulho { display: none; }
-:is(.estatico, .no-js) .letreiro { position: absolute; height: 100vh; }
+:is(.estatico, .no-js) .revela > * { transform: none; opacity: 1; }
 :is(.estatico, .no-js) .palco3d { position: absolute; height: 100vh; }
 .quadro { width: 100%; height: auto; aspect-ratio: 10 / 9; image-rendering: pixelated; border-radius: 10px; margin-bottom: 20px; }
 @media (prefers-reduced-motion: reduce) {

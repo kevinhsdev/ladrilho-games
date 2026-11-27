@@ -31,6 +31,32 @@ function mar(cor, tam = 80, seg = 44) {
   return m;
 }
 
+// gente de primitivas: corpo, cabeça, braços com pivô no ombro (para acenar, remar, dançar)
+function pessoa(roupa, pele = '#a8603c', chapeu = null, alt = 0.6) {
+  const g = new THREE.Group(), u = alt / 0.6;
+  const corpo = new THREE.Mesh(new THREE.CylinderGeometry(0.09 * u, 0.13 * u, 0.36 * u, 7), lam(roupa)); corpo.position.y = 0.18 * u; g.add(corpo);
+  const cab = new THREE.Mesh(new THREE.SphereGeometry(0.085 * u, 7, 5), lam(pele)); cab.position.y = 0.45 * u; g.add(cab);
+  if (chapeu) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.17 * u, 0.1 * u, 8), lam(chapeu)); c.position.y = 0.54 * u; g.add(c); }
+  const bracos = [-1, 1].map(lado => {
+    const pv = new THREE.Group(); pv.position.set(lado * 0.11 * u, 0.33 * u, 0); g.add(pv);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.05 * u, 0.26 * u, 0.05 * u), lam(roupa)); b.position.y = -0.12 * u; pv.add(b);
+    return pv;
+  });
+  return { g, bracos };
+}
+// pássaro: corpo e duas asas que batem
+function passaro(cor, tam = 0.25) {
+  const g = new THREE.Group();
+  const corpo = new THREE.Mesh(new THREE.SphereGeometry(tam * 0.3, 6, 4), lam(cor)); corpo.scale.set(1, 0.6, 1.8); g.add(corpo);
+  const asas = [-1, 1].map(lado => {
+    const pv = new THREE.Group(); g.add(pv);
+    const a = new THREE.Mesh(new THREE.BoxGeometry(tam * 1.4, tam * 0.04, tam * 0.45), lam(cor)); a.position.x = lado * tam * 0.7; pv.add(a);
+    return pv;
+  });
+  g.bate = (tempo, vel = 9) => { const k = Math.sin(tempo * vel) * 0.7; asas[0].rotation.z = -k; asas[1].rotation.z = k; };
+  return g;
+}
+
 // ---------- Maré Alta: subindo o canal entre os mangues, atrás do barco ----------
 function mare() {
   const cena = new THREE.Scene();
@@ -58,7 +84,17 @@ function mare() {
   const mastro = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.3), tronco); mastro.position.y = 0.7; barco.add(mastro);
   const vela = new THREE.Shape(); vela.moveTo(0, 0); vela.lineTo(0, 1.1); vela.lineTo(0.7, 0.05); vela.closePath();
   const v = new THREE.Mesh(new THREE.ShapeGeometry(vela), lam('#f6f1d6', { side: THREE.DoubleSide })); v.position.set(0.02, 0.2, 0); v.rotation.y = 0.35; barco.add(v);
+  const barqueiro = pessoa('#c9c98a', '#6b3d1e', '#eeead0'); barqueiro.g.position.set(0, 0.1, 0.35); barco.add(barqueiro.g);
+  const vara = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 2.2), tronco); vara.position.set(0.12, 0.3, 0); barqueiro.g.add(vara);
   cena.add(barco);
+  // garças cruzando o canal
+  const garcas = Array.from({ length: 5 }, (_, i) => { const b = passaro('#f6f1d6', 0.3); cena.add(b); return b; });
+  // palafita na margem
+  const casa = new THREE.Group(); casa.position.set(-4.6, 0, -16); cena.add(casa);
+  for (const [x, z] of [[-0.6, -0.5], [0.6, -0.5], [-0.6, 0.5], [0.6, 0.5]]) { const e = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.4), tronco); e.position.set(x, 0.5, z); casa.add(e); }
+  const parede = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.9, 1.3), lam('#9cab62')); parede.position.y = 1.6; casa.add(parede);
+  const telhado = new THREE.Mesh(new THREE.ConeGeometry(1.2, 0.7, 4), lam('#3a2a1c')); telhado.position.y = 2.4; telhado.rotation.y = Math.PI / 4; casa.add(telhado);
+  const janelaCasa = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), brilho('#eeead0')); janelaCasa.position.set(0, 1.6, 0.66); casa.add(janelaCasa);
 
   const cam = new THREE.PerspectiveCamera(50, 1, 0.1, 80);
   return {
@@ -67,6 +103,15 @@ function mare() {
       const z = 5 - t * 26;
       barco.position.set(1 + Math.sin(tempo * 0.4 + t * 3) * 0.5, 0.12 + Math.sin(tempo * 2) * 0.05, z - 6.5);
       barco.rotation.z = Math.sin(tempo * 1.6) * 0.06; barco.rotation.y = Math.sin(tempo * 0.4 + t * 3) * 0.15;
+      // o barqueiro empurra a vara no compasso da maré
+      const rema = Math.sin(tempo * 1.4);
+      vara.rotation.x = 0.5 + rema * 0.35; barqueiro.bracos[0].rotation.x = -1 - rema * 0.4; barqueiro.bracos[1].rotation.x = -1.2 - rema * 0.4;
+      barqueiro.g.rotation.x = rema * 0.08;
+      garcas.forEach((b, i) => {
+        const f = ((tempo * 0.06 + i * 0.21) % 1);
+        b.position.set(-9 + f * 18, 3.2 + i * 0.35 + Math.sin(tempo + i) * 0.2, z - 9 - i * 1.6);
+        b.rotation.y = Math.PI / 2; b.bate(tempo + i, 6);
+      });
       cam.position.set(Math.sin(t * 2) * 0.4 - 0.6, 1.7 + Math.sin(tempo * 0.8) * 0.05, z);
       const k = largo(cam);
       cam.lookAt(-0.8 * k + 0.6 * (1 - k), 0.6 - (1 - k) * 0.9, z - 10);
@@ -101,18 +146,43 @@ function farol() {
   const feixe = new THREE.Mesh(new THREE.ConeGeometry(2.4, 26, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#ffe7a0', transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
   feixe.rotation.z = Math.PI / 2; feixe.position.x = 13; pivo.add(feixe);
 
+  const varanda = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.06, 16), lam('#1b2552')); varanda.position.y = 4.82; torre.add(varanda);
+  const grade = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.015, 4, 24), lam('#8a9fd4')); grade.rotation.x = Math.PI / 2; grade.position.y = 5.05; torre.add(grade);
+  const faroleiro = pessoa('#2d3d7a', '#c58b5a', '#1b2552', 0.42); torre.add(faroleiro.g);
+  const gaivotas = Array.from({ length: 4 }, () => { const b = passaro('#f4f6ff', 0.32); cena.add(b); return b; });
+  const espuma = Array.from({ length: 14 }, (_, i) => { const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.18, 0), lam('#f4f6ff')); cena.add(f); return f; });
   const est = new THREE.BufferGeometry(), pos = [];
   for (let i = 0; i < 500; i++) { const a = rnd(i) * Math.PI * 2, e = 0.12 + rnd(i, 1) * 1.2; pos.push(Math.cos(a) * 35, Math.sin(e) * 30, Math.sin(a) * 35); }
   est.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   cena.add(new THREE.Points(est, new THREE.PointsMaterial({ color: '#fff4c9', size: 1, sizeAttenuation: false, fog: false })));
 
   const barco = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.25, 1.1), lam('#8a9fd4'));
+  const pescador = pessoa('#4c62a8', '#c58b5a', '#ffd36a', 0.45); pescador.g.position.set(0, 0.12, 0.2); barco.add(pescador.g);
+  const lampiao = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 4), brilho('#ffd36a')); lampiao.position.set(0, 0.5, -0.4); barco.add(lampiao);
   cena.add(barco);
   const cam = new THREE.PerspectiveCamera(42, 1, 0.1, 90);
   return {
     cena, cam, update(t, tempo) {
       agua.onda(tempo, 0.24);
       pivo.rotation.y = tempo * 0.7 + t * 5;
+      // o faroleiro dá a volta na varanda, um passo atrás do feixe
+      const fa = pivo.rotation.y - 0.9;
+      faroleiro.g.position.set(Math.cos(fa) * 0.5, 4.85, -Math.sin(fa) * 0.5); faroleiro.g.rotation.y = fa;
+      faroleiro.bracos[0].rotation.x = Math.sin(tempo * 4) * 0.5; faroleiro.bracos[1].rotation.x = -Math.sin(tempo * 4) * 0.5;
+      gaivotas.forEach((b, i) => {
+        const ga = tempo * (0.35 + i * 0.07) + i * 1.6, gr = 3 + i * 0.9;
+        b.position.set(Math.cos(ga) * gr, 6 + i * 0.5 + Math.sin(tempo * 0.9 + i) * 0.4, Math.sin(ga) * gr);
+        b.rotation.y = -ga; b.rotation.z = 0.3; b.bate(tempo + i * 2, 5);
+      });
+      // a onda quebra na pedra em rajadas
+      espuma.forEach((f, i) => {
+        const ciclo = (tempo * 0.5 + i * 0.37) % 1, ang = i * 2.4;
+        f.visible = ciclo < 0.6;
+        const k = ciclo / 0.6;
+        f.position.set(Math.cos(ang) * (2.6 + k * 0.6), k * 1.8 - k * k * 1.6, Math.sin(ang) * (2.6 + k * 0.6));
+        f.scale.setScalar(0.4 + k * 1.2);
+      });
+      pescador.bracos[1].rotation.x = -1.4 + Math.sin(tempo * 1.2) * 0.2;
       const a = 0.6 + t * Math.PI * 1.1, r = 10.5 - t * 3;
       cam.position.set(Math.cos(a) * r, 1.6 + t * 1.2, Math.sin(a) * r);
       // olha um pouco à direita do farol: ele fica à esquerda, livre da ficha
@@ -148,11 +218,20 @@ function bumba() {
   }
   const brincantes = [];
   for (let i = 0; i < 8; i++) {
-    const g = new THREE.Group(), a = i / 8 * Math.PI * 2;
-    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 0.9, 8), lam(cores[i % 4])); c.position.y = 0.45; g.add(c);
-    const h = new THREE.Mesh(new THREE.SphereGeometry(0.17, 8, 6), lam('#a8503c')); h.position.y = 1.05; g.add(h);
-    const chapeu = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.5, 8), lam('#ffc24a')); chapeu.position.y = 1.35; g.add(chapeu);
-    g.position.set(Math.cos(a) * 4.6, 0, Math.sin(a) * 4.6); g.lookAt(0, 0, 0); cena.add(g); brincantes.push(g);
+    const a = i / 8 * Math.PI * 2;
+    const p = pessoa(cores[i % 4], ['#a8503c', '#6e1230', '#e0405a'][i % 3], '#ffc24a', 1.5);
+    // fitas penduradas na aba do chapéu
+    for (let f = 0; f < 4; f++) { const fi = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.5, 0.01), lam(cores[(i + f + 1) % 4])); const fa = f / 4 * Math.PI * 2; fi.position.set(Math.cos(fa) * 0.38, 1.1, Math.sin(fa) * 0.38); p.g.add(fi); }
+    p.g.position.set(Math.cos(a) * 4.6, 0, Math.sin(a) * 4.6); p.g.lookAt(0, 0, 0); cena.add(p.g); brincantes.push(p);
+  }
+  // pés do miolo embaixo da saia e o rabo
+  const pes = [-0.3, 0.3].map(z => { const pe = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.35, 6), lam('#3d0a1e')); pe.position.set(0, 0.17, z); boi.add(pe); return pe; });
+  const rabo = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.7, 0.05), lam('#ffc24a')); rabo.position.set(-1.25, 1.2, 0); rabo.rotation.z = 0.6; boi.add(rabo);
+  // cordão de bandeirinhas em volta, no alto
+  const bandeiras = new THREE.Group(); bandeiras.position.y = 4.2; cena.add(bandeiras);
+  for (let i = 0; i < 36; i++) {
+    const a = i / 36 * Math.PI * 2, f = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.36, 3), lam(cores[i % 4]));
+    f.position.set(Math.cos(a) * 5.4, -Math.abs(Math.sin(i / 36 * Math.PI * 6)) * 0.5, Math.sin(a) * 5.4); f.rotation.x = Math.PI; bandeiras.add(f);
   }
   const conf = new THREE.BufferGeometry(), cp = [];
   for (let i = 0; i < 260; i++) cp.push((rnd(i) - 0.5) * 14, rnd(i, 1) * 8, (rnd(i, 2) - 0.5) * 14);
@@ -166,7 +245,14 @@ function bumba() {
       const batida = Math.abs(Math.sin(tempo * Math.PI * 2)); // 120 bpm
       boi.position.y = batida * 0.35; boi.rotation.y = tempo * 0.9 + t * 4; boi.rotation.z = Math.sin(tempo * Math.PI * 2) * 0.08;
       fitas.rotation.y = -tempo * 1.2 - t * 6;
-      brincantes.forEach((g, i) => { g.position.y = Math.abs(Math.sin(tempo * Math.PI * 2 + i * 0.8)) * 0.4; });
+      brincantes.forEach((p, i) => {
+        const b = tempo * Math.PI * 2 + i * 0.8;
+        p.g.position.y = Math.abs(Math.sin(b)) * 0.4;
+        p.bracos[0].rotation.z = -2.2 + Math.sin(b) * 0.6; p.bracos[1].rotation.z = 2.2 - Math.cos(b) * 0.6;
+      });
+      pes.forEach((pe, i) => { pe.position.x = Math.sin(tempo * Math.PI * 4 + i * Math.PI) * 0.15; });
+      rabo.rotation.z = 0.6 + Math.sin(tempo * Math.PI * 4) * 0.3;
+      bandeiras.rotation.y = Math.sin(tempo * 0.5) * 0.05;
       focos.forEach((s, i) => { s.intensity = 6 + 8 * Math.abs(Math.sin(tempo * Math.PI * 2 + i)); });
       confete.position.y = -((tempo * 0.8) % 8); confete.rotation.y = tempo * 0.1;
       const a = -0.6 + t * Math.PI * 1.3, r = 10 - t * 3.5;
@@ -212,10 +298,28 @@ function ferro() {
   const cab = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.3, 1.1), ferroMat); cab.position.set(-0.9, 1.15, 0); loco.add(cab);
   const cham = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.1, 0.6, 8), ferroMat); cham.position.set(1.3, 1.6, 0); loco.add(cham);
   const janela = brilho('#f7d27e');
-  for (let v = 1; v <= 4; v++) {
+  for (let v = 2; v <= 5; v++) {
     const w = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.1, 1.1), lam('#3a1a0e')); w.position.set(-v * 2.7 - 0.6, 0.95, 0); trem.add(w);
     for (let j = 0; j < 3; j++) { const jn = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.3), janela); jn.position.set(-v * 2.7 - 1.4 + j * 0.8, 1.1, 0.56); trem.add(jn); }
   }
+  // rodas em todos os carros
+  const rodas = [];
+  for (const x of [1.2, 0.2, -0.9]) for (const z of [-0.5, 0.5]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.06, 10), lam('#6b2f14')); r.rotation.x = Math.PI / 2; r.position.set(x, 0.3, z); loco.add(r); rodas.push(r); }
+  for (let v = 1; v <= 5; v++) for (const dx of [-0.8, 0.8]) for (const z of [-0.5, 0.5]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.05, 8), lam('#6b2f14')); r.rotation.x = Math.PI / 2; r.position.set(-v * 2.7 - 0.6 + dx, 0.22, z); trem.add(r); rodas.push(r); }
+  // o último vagão é uma prancha com a casa da família e a família acenando
+  const prancha = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.15, 1.2), lam('#3a1a0e')); prancha.position.set(-1 * 2.7 - 0.6, 0.45, 0); trem.add(prancha);
+  const casinha = new THREE.Group(); casinha.position.set(-1 * 2.7 - 1.1, 0.52, 0); trem.add(casinha);
+  const pc = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.8, 0.9), lam('#d9772a')); pc.position.y = 0.4; casinha.add(pc);
+  const tc = new THREE.Mesh(new THREE.ConeGeometry(0.85, 0.5, 4), lam('#6b2f14')); tc.position.y = 1.05; tc.rotation.y = Math.PI / 4; casinha.add(tc);
+  const jc = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 0.25), janela); jc.position.set(0, 0.45, 0.46); casinha.add(jc);
+  const familia = [['#f7d27e', 0.62], ['#a84d1c', 0.56], ['#fbefd0', 0.4]].map(([cor, alt], i) => {
+    const p = pessoa(cor, '#6b2f14', i === 0 ? '#3a1a0e' : null, alt); p.g.position.set(-1 * 2.7 + 0.1 + i * 0.35, 0.52, 0.25); p.g.rotation.y = 0.4; trem.add(p.g); return p;
+  });
+  // postes de telégrafo passando: dão velocidade ao travelling
+  const postes = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.06, 3, 5), lam('#3a1a0e'), 40);
+  for (let i = 0; i < 40; i++) { m.makeTranslation(-60 + i * 6, 1.5, -2.2); postes.setMatrixAt(i, m); } cena.add(postes);
+  const fio = new THREE.Mesh(new THREE.BoxGeometry(240, 0.015, 0.015), lam('#3a1a0e')); fio.position.set(0, 2.85, -2.2); cena.add(fio);
+  const urubus = Array.from({ length: 3 }, () => { const b = passaro('#1a0d08', 0.5); cena.add(b); return b; });
   const fumaca = [];
   for (let i = 0; i < 10; i++) { const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 0), lam('#f7d27e')); cena.add(f); fumaca.push(f); }
 
@@ -227,6 +331,12 @@ function ferro() {
       fumaca.forEach((f, i) => {
         const k = ((tempo * 0.6 + i / 10) % 1);
         f.position.set(x + 1.3 - k * 6, 2 + k * 2.6, Math.sin(i + tempo) * 0.3); f.scale.setScalar(0.5 + k * 2.2);
+      });
+      rodas.forEach(r => { r.rotation.y = -tempo * 6 - t * 40; });
+      familia.forEach((p, i) => { p.bracos[1].rotation.z = 2.4 + Math.sin(tempo * 5 + i) * 0.5; p.g.position.y = 0.52 + Math.abs(Math.sin(tempo * 7 + i)) * 0.02; });
+      urubus.forEach((b, i) => {
+        const ua = tempo * 0.25 + i * 2.1;
+        b.position.set(x + 4 + Math.cos(ua) * 4, 7 + i * 0.6, -6 + Math.sin(ua) * 3); b.rotation.y = -ua; b.rotation.z = 0.25; b.bate(tempo + i, 2.5);
       });
       cam.position.set(x - 5 + t * 6, 1.1 + t * 0.6, 7.5 - t * 1.5);
       cam.lookAt(x - 2.5, 1.2, -1);

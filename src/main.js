@@ -73,7 +73,6 @@ function acende(id) {
 }
 
 // ---------- o laço do palco ----------
-const letreiro = $('.letreiro');
 
 let ultimo = performance.now();
 function quadro(agora) {
@@ -86,11 +85,9 @@ function quadro(agora) {
   // chegada: o console vem de longe girando e assenta (só no começo da página)
   const e = tPronto ? 1 - Math.pow(1 - clamp((agora - tPronto) / 1800), 4) : 0;
   if (e < 1) { q.cam[2] += (1 - e) * 3.2; q.giro += (1 - e) * 1.4; q.soltos *= e; }
+  q.chegada = e;
   acende(capituloAtivo(p, q));
   gl.render(q, mouse, dt, tempo);
-  letreiro.style.setProperty('--letreiro', clamp(1 - p / 0.08));
-  letreiro.style.setProperty('--mx', mouse.x.toFixed(3));
-  letreiro.style.setProperty('--my', mouse.y.toFixed(3));
 }
 
 if (!estatico) requestAnimationFrame(quadro);
@@ -166,7 +163,7 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   e.target.classList.add('is-visto'); io.unobserve(e.target);
   for (const b of $$('[data-conta]', e.target)) contaAte(b);
 }), { rootMargin: '0px 0px -15% 0px' });
-$$('.papel [data-palavras], .numeros, .rodape').forEach(el => io.observe(el));
+$$('.papel [data-palavras], .numeros, .rodape, .revela').forEach(el => io.observe(el));
 
 function contaAte(b) {
   const fim = +b.dataset.conta, dec = +(b.dataset.dec || 0), ini = performance.now();
@@ -182,26 +179,50 @@ function contaAte(b) {
 const dias = Math.max(0, Math.ceil((new Date(2027, 0, 1) - new Date()) / 864e5));
 $('[data-dias]').textContent = dias;
 
-// ---------- retratos em pixel (equipe) ----------
-const PELES = ['#f1c9a5', '#d9a07a', '#b97a56', '#8d5a3b', '#5e3a26'];
-const CABELOS = ['#1b1410', '#3a2414', '#6b3d1e', '#c58b3c', '#2d2d38'];
-const ROUPAS = ['#2445ff', '#ffc73a', '#e0405a', '#4a6a3c', '#f2ede3', '#8a9fd4'];
-for (const c of $$('[data-retrato]')) {
-  const n = +c.dataset.retrato, x = c.getContext('2d');
-  const r = k => { const s = Math.sin(n * 91.7 + k * 13.3) * 43758.5; return s - Math.floor(s); };
-  const pele = PELES[(r(1) * 5) | 0], cab = CABELOS[(r(2) * 5) | 0], roupa = ROUPAS[(n - 1) % ROUPAS.length];
-  const R = (a, b, w, h, cor) => { x.fillStyle = cor; x.fillRect(a, b, w, h); };
-  R(0, 0, 24, 24, '#17182a');
-  for (let i = 0; i < 24; i += 4) for (let j = 0; j < 24; j += 4) if ((i + j) % 8 === 0) R(i, j, 4, 4, '#1b2a7a');
-  R(5, 19, 14, 5, roupa); R(10, 16, 4, 3, pele);
-  R(7, 6, 10, 11, pele);
-  const estilo = (r(3) * 3) | 0;
-  R(6, 4, 12, 4, cab); R(6, 6, 2, estilo === 0 ? 4 : 9, cab); R(16, 6, 2, estilo === 0 ? 4 : 9, cab);
-  if (estilo === 2) R(5, 3, 14, 2, cab);
-  R(9, 10, 2, 2, '#15141c'); R(13, 10, 2, 2, '#15141c');
-  if (r(4) > 0.6) { R(8, 9, 4, 1, '#15141c'); R(12, 9, 4, 1, '#15141c'); R(8, 12, 8, 0.5, '#15141c'); }
-  R(10, 14, 4, 1, '#a8503c');
+// ---------- retratos em pixel (equipe): assentam pixel a pixel na ordem do Bayer ----------
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const retratos = $$('[data-retrato]').map(c => {
+  const x = c.getContext('2d'), img = new Image();
+  const r = { c, x, dados: null, feito: estatico };
+  img.onload = () => {
+    x.drawImage(img, 0, 0);
+    r.dados = x.getImageData(0, 0, 48, 48);
+    if (!r.feito) x.clearRect(0, 0, 48, 48);
+  };
+  img.src = `${import.meta.env.BASE_URL}equipe/${c.dataset.retrato}.png`;
+  return r;
+});
+function assenta(r, atraso) {
+  if (r.feito || !r.dados) return;
+  r.feito = true;
+  const ini = performance.now() + atraso, saida = r.x.createImageData(48, 48);
+  (function passo(agora) {
+    const t = clamp((agora - ini) / 900);
+    for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) {
+      // cada bloco de 4x4 acende na ordem do Bayer, de cima para baixo
+      const lim = BAYER[(y & 3) * 4 + (x & 3)] / 16 * 0.7 + (y / 48) * 0.3;
+      const o = (y * 48 + x) * 4, on = t >= lim;
+      for (let k = 0; k < 4; k++) saida.data[o + k] = on ? r.dados.data[o + k] : 0;
+    }
+    r.x.putImageData(saida, 0, 0);
+    if (t < 1) requestAnimationFrame(passo);
+  })(performance.now());
 }
+const ioEquipe = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  retratos.forEach((r, i) => { const tenta = () => r.dados ? assenta(r, i * 110) : setTimeout(tenta, 100); tenta(); });
+  ioEquipe.disconnect();
+}), { rootMargin: '0px 0px -20% 0px' });
+ioEquipe.observe($('.equipe'));
+
+// ---------- faixa de azulejos que vira com a rolagem (entrada do papel) ----------
+const faixa = $('.faixa');
+for (let i = 0; i < 32; i++) { const t = document.createElement('i'); t.style.setProperty('--i', i); if (i % 5 === 2) t.className = 'a'; faixa.append(t); }
+function viraFaixa() {
+  const r = faixa.getBoundingClientRect();
+  faixa.style.setProperty('--v', clamp(1 - (r.top - innerHeight * 0.25) / (innerHeight * 0.6)).toFixed(3));
+}
+if (!estatico) { addEventListener('scroll', viraFaixa, { passive: true }); viraFaixa(); } else faixa.style.setProperty('--v', 1);
 
 // ---------- rodapé: LADRILHO em ladrilhos ----------
 const nome = $('.rodape__nome');

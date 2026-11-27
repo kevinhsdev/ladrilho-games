@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pontilha } from '../src/pixel/bayer.js';
-import { pose, ROTEIRO } from '../src/roteiro.js';
+import { pose, troca, ROTEIRO } from '../src/roteiro.js';
 
 test('pontilha leva os extremos às pontas da rampa', () => {
   for (let i = 0; i < 16; i++) {
@@ -35,4 +35,13 @@ test('começa no menu e mergulha em cada jogo', () => {
   }
   assert.equal(pose(1).cena, 'ferro');
   assert.ok(ROTEIRO.length === 5);
+});
+
+test('cada virada troca o cartucho na ordem, e fora delas não há troca', () => {
+  const vistas = [];
+  for (let i = 0; i <= 1000; i++) { const t = troca(i / 1000); if (t && !vistas.includes(t.para)) vistas.push(t.para); }
+  assert.deepEqual(vistas, ['mare', 'farol', 'bumba', 'ferro']);
+  assert.equal(troca(0.1), null);
+  assert.equal(troca(0.32), null);
+  assert.ok(Math.abs(troca(0.42).k - 0.5) < 1e-9);
 });

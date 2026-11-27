@@ -81,6 +81,8 @@ function icone(id, x, y, s, tempo) {
     let v;
     if (id === 'mare') v = j > s * 0.55 ? 0.35 + 0.2 * Math.sin(i * 0.6 + tempo * 3 + j) : 0.75 - j / s * 0.4;
     else if (id === 'farol') v = (i > s * 0.6 && i < s * 0.75 && j > s * 0.3) ? 0.95 : 0.1 + j / s * 0.25;
+    else if (id === 'ferro') v = j > s * 0.62 ? (j > s * 0.7 && j < s * 0.76 ? 0.1 : 0.4) : Math.hypot(i - s * 0.6, j - s * 0.42) < s * 0.2 ? 0.95 : 0.62 + j / s * 0.2;
+    else if (id === 'menu') v = (((i / (s / 4)) | 0) + ((j / (s / 4)) | 0)) % 2 ? 0.45 : (i % 9 === 4 || j % 9 === 4 ? 0.9 : 0.25);
     else v = Math.hypot(i - s / 2, j - s / 2) < s * 0.3 ? 0.8 : 0.3 + 0.1 * Math.sin(i + tempo * 4);
     buf[(y + j) * W + x + i] = P[pontilha(v, i, j)];
   }
@@ -214,7 +216,7 @@ export function desenhaUi(ctx, cena, tempo, sel) {
 }
 
 // rótulo de cartucho 48×56: faixa da cor do jogo, ícone e nome
-const CURTOS = { mare: ['MARE', 'ALTA'], farol: ['FARO', 'LEIRO'], bumba: ['BUMBA', ''] };
+const CURTOS = { mare: ['MARE', 'ALTA'], farol: ['FARO', 'LEIRO'], bumba: ['BUMBA', ''], ferro: ['SONHO', 'FERRO'], menu: ['LADRI', 'LHO'] };
 export function rotulo(ctx, id) {
   const k = '48x56';
   if (!bufs.has(k)) { const im = ctx.createImageData(48, 56); bufs.set(k, [im, new Uint32Array(im.data.buffer)]); }

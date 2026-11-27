@@ -22,7 +22,6 @@
     <p class="carga__conta"><span>CARREGANDO</span> <b>0</b>%</p>
   </div>
 
-  <div class="letreiro" aria-hidden="true"><span>LADRILHO</span></div>
   <canvas class="palco3d" aria-hidden="true"></canvas>
 
   <header class="nav">
@@ -123,6 +122,7 @@
     </div>
 
     <div class="papel">
+      <div class="faixa" aria-hidden="true"></div>
       <section class="secao estudio" id="estudio" aria-labelledby="t-estudio">
         <p class="hud">O estúdio</p>
         <h2 id="t-estudio" class="titulo-secao" data-palavras>Um estúdio pequeno de propósito.</h2>
@@ -132,26 +132,26 @@
           <li><b data-conta="4.1" data-dec="1">4,1</b><span>milhões de jogadores</span></li>
           <li><b data-conta="11">11</b><span>prêmios e indicações</span></li>
         </ul>
-        <div class="cultura">
+        <div class="cultura revela">
           <div><h3>Semana de quatro dias</h3><p>Sexta é dia de jogar o que os outros fazem. Crunch não entra na planilha.</p></div>
           <div><h3>Recife ou de casa</h3><p>O estúdio fica na Rua do Apolo, no Recife Antigo. Metade do time trabalha de outros oito estados.</p></div>
           <div><h3>Todo mundo joga o build</h3><p>Toda quinta tem playtest aberto, com café e tapioca. Quem desenha o som opina na fase, e o contrário também vale.</p></div>
         </div>
         <h3 class="sub">Quem faz</h3>
-        <ul class="equipe">
-          <li><canvas width="24" height="24" data-retrato="1"></canvas><b>Iara Moura</b><span>Cofundadora, direção criativa</span></li>
-          <li><canvas width="24" height="24" data-retrato="2"></canvas><b>Tomás Rêgo</b><span>Cofundador, engenharia</span></li>
-          <li><canvas width="24" height="24" data-retrato="3"></canvas><b>Bia Albuquerque</b><span>Direção de arte</span></li>
-          <li><canvas width="24" height="24" data-retrato="4"></canvas><b>Davi Nunes</b><span>Som e trilha</span></li>
-          <li><canvas width="24" height="24" data-retrato="5"></canvas><b>Luana Prado</b><span>Produção</span></li>
-          <li><canvas width="24" height="24" data-retrato="6"></canvas><b>Caio Feitosa</b><span>Design de jogo</span></li>
+        <ul class="equipe revela">
+          <li><canvas width="48" height="48" data-retrato="1" aria-hidden="true"></canvas><b>Iara Moura</b><span>Cofundadora, direção criativa</span></li>
+          <li><canvas width="48" height="48" data-retrato="2" aria-hidden="true"></canvas><b>Tomás Rêgo</b><span>Cofundador, engenharia</span></li>
+          <li><canvas width="48" height="48" data-retrato="3" aria-hidden="true"></canvas><b>Bia Albuquerque</b><span>Direção de arte</span></li>
+          <li><canvas width="48" height="48" data-retrato="4" aria-hidden="true"></canvas><b>Davi Nunes</b><span>Som e trilha</span></li>
+          <li><canvas width="48" height="48" data-retrato="5" aria-hidden="true"></canvas><b>Luana Prado</b><span>Produção</span></li>
+          <li><canvas width="48" height="48" data-retrato="6" aria-hidden="true"></canvas><b>Caio Feitosa</b><span>Design de jogo</span></li>
         </ul>
       </section>
 
       <section class="secao vagas" id="vagas" aria-labelledby="t-vagas">
         <p class="hud">Vagas abertas · 3</p>
-        <h2 id="t-vagas" class="titulo-secao">Venha assentar uns ladrilhos.</h2>
-        <ul class="lista">
+        <h2 id="t-vagas" class="titulo-secao" data-palavras>Venha assentar uns ladrilhos.</h2>
+        <ul class="lista revela">
           <li><a href="mailto:vagas@ladrilho.games?subject=Artista%20de%20pixel%20s%C3%AAnior"><span class="lista__nome">Artista de pixel sênior</span><span class="lista__info">Sonho de Ferro · remoto ou Recife · CLT</span><span class="lista__seta" aria-hidden="true">→</span></a></li>
           <li><a href="mailto:vagas@ladrilho.games?subject=Programa%C3%A7%C3%A3o%20de%20gameplay"><span class="lista__nome">Programador(a) de gameplay, Godot</span><span class="lista__info">Sonho de Ferro · remoto · PJ ou CLT</span><span class="lista__seta" aria-hidden="true">→</span></a></li>
           <li><a href="mailto:vagas@ladrilho.games?subject=Produ%C3%A7%C3%A3o"><span class="lista__nome">Produtor(a)</span><span class="lista__info">Estúdio · Recife, híbrido · CLT</span><span class="lista__seta" aria-hidden="true">→</span></a></li>
@@ -162,7 +162,7 @@
       <section class="secao imprensa" id="imprensa" aria-labelledby="t-imprensa">
         <div>
           <p class="hud">Imprensa</p>
-          <h2 id="t-imprensa" class="titulo-secao">Kit de imprensa</h2>
+          <h2 id="t-imprensa" class="titulo-secao" data-palavras>Kit de imprensa</h2>
           <p>Logos, capturas em 4K, ficha de cada jogo e fotos do time. Para entrevistas e chaves de análise, escreva para <a href="mailto:imprensa@ladrilho.games">imprensa@ladrilho.games</a>.</p>
         </div>
         <a class="botao" href="#">Baixar o kit (ZIP)</a>
@@ -170,14 +170,14 @@
 
       <section class="secao contato" id="contato" aria-labelledby="t-contato">
         <p class="hud">Cartucho · a newsletter</p>
-        <h2 id="t-contato" class="titulo-secao">Uma carta por mês, com bastidores e builds antes de todo mundo.</h2>
+        <h2 id="t-contato" class="titulo-secao" data-palavras>Uma carta por mês, com bastidores e builds antes de todo mundo.</h2>
         <form class="news" action="#" onsubmit="event.preventDefault(); this.classList.add('is-enviado')">
           <label for="email" class="sr">Seu e-mail</label>
           <input id="email" type="email" required placeholder="seu@email.com" autocomplete="email">
           <button class="botao botao--acento" type="submit">Assinar</button>
           <p class="news__ok" role="status">Pronto, o primeiro Cartucho chega no começo do mês.</p>
         </form>
-        <address class="enderecos">
+        <address class="enderecos revela">
           <div><span class="hud">Fale com a gente</span><a href="mailto:oi@ladrilho.games">oi@ladrilho.games</a></div>
           <div><span class="hud">Estúdio</span>Rua do Apolo, 181 · Recife Antigo<br>Recife, PE</div>
           <div><span class="hud">Redes</span><a href="#">Bluesky</a> · <a href="#">Instagram</a> · <a href="#">Discord</a></div>

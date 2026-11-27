@@ -1,7 +1,14 @@
 {
-  "name": "ladrilho-teste",
+  "name": "ladrilho-games",
+  "version": "1.0.0",
+  "description": "Site protótipo da Ladrilho Jogos, estúdio fictício: console 3D em código e mergulho em mundos pixelados.",
   "private": true,
   "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kevinhsdev/ladrilho-games.git"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
