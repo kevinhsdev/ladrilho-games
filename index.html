@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pt-BR" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ladrilho Jogos · estúdio independente no Recife</title>
+  <meta name="description" content="Ladrilho é um estúdio de jogos no Porto Digital, Recife. Fazemos Maré Alta, Faroleiro e Bumba, e estamos construindo Sonho de Ferro.">
+  <meta name="theme-color" content="#0E0D13">
+  <meta name="robots" content="noindex, nofollow"><!-- empresa fictícia: teste da Apolo, não indexar -->
+  <meta property="og:title" content="Ladrilho Jogos · estúdio independente no Recife">
+  <meta property="og:description" content="Maré Alta, Faroleiro, Bumba e, em 2027, Sonho de Ferro.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Crect width='4' height='4' fill='%230E0D13'/%3E%3Crect x='.5' y='.5' width='1.3' height='1.3' fill='%232445FF'/%3E%3Crect x='2.2' y='2.2' width='1.3' height='1.3' fill='%23FFC73A'/%3E%3C/svg%3E">
+  <script>document.documentElement.classList.replace('no-js', 'js')</script>
+</head>
+<body>
+  <a class="pular" href="#estudio">Pular para o conteúdo</a>
+
+  <!-- carregamento: o console liga -->
+  <div class="carga" aria-hidden="true">
+    <canvas class="carga__tela" width="160" height="144"></canvas>
+    <p class="carga__conta"><span>CARREGANDO</span> <b>0</b>%</p>
+  </div>
+
+  <div class="letreiro" aria-hidden="true"><span>LADRILHO</span></div>
+  <canvas class="palco3d" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="nav__marca" href="#topo" aria-label="Ladrilho Jogos, início">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="1.5"/><rect x="13" y="1" width="10" height="10" rx="1.5" class="v"/><rect x="1" y="13" width="10" height="10" rx="1.5" class="v"/><rect x="13" y="13" width="10" height="10" rx="1.5" class="a"/></svg>
+      <span>Ladrilho</span>
+    </a>
+    <nav class="nav__trilho" aria-label="Seções">
+      <span class="nav__luz" aria-hidden="true"></span>
+      <a href="#jogos" data-alvo="jogos">Jogos</a>
+      <a href="#estudio" data-alvo="estudio">Estúdio</a>
+      <a href="#vagas" data-alvo="vagas">Vagas</a>
+      <a href="#imprensa" data-alvo="imprensa">Imprensa</a>
+    </nav>
+    <a class="botao botao--acento nav__cta" href="#ferro">Sonho de Ferro</a>
+    <button class="nav__menu" type="button" aria-expanded="false" aria-controls="folha">Menu</button>
+  </header>
+
+  <div class="folha" id="folha" hidden>
+    <nav aria-label="Menu">
+      <a href="#jogos">Jogos</a><a href="#ferro">Sonho de Ferro</a><a href="#estudio">Estúdio</a><a href="#vagas">Vagas</a><a href="#imprensa">Imprensa</a><a href="#contato">Contato</a>
+    </nav>
+  </div>
+
+  <main>
+    <!-- o palco: a rolagem aqui dentro move a câmera -->
+    <div class="palco" id="topo">
+      <div class="palco__fixo">
+
+        <section class="cap cap--topo" data-cap="topo" aria-labelledby="t-topo">
+          <p class="hud">Estúdio independente · Recife, PE · desde 2017</p>
+          <h1 id="t-topo" class="titulo-topo">Jogos que cabem<br>na palma da mão.</h1>
+          <p class="lead">Somos 34 pessoas no Porto Digital assentando pixel por pixel, como quem assenta azulejo. Três jogos lançados, o quarto saindo do forno.</p>
+          <div class="acoes">
+            <a class="botao botao--acento" href="#jogos">Ver os jogos</a>
+            <a class="botao" href="#ferro">Sonho de Ferro, 2027</a>
+          </div>
+          <p class="hud dica" aria-hidden="true">Role para entrar na tela</p>
+        </section>
+
+        <section class="cap cap--manifesto" data-cap="manifesto" aria-labelledby="t-manifesto">
+          <p class="hud">O que a gente faz</p>
+          <h2 id="t-manifesto" class="titulo-cap" data-palavras>Cada pixel é um ladrilho assentado à mão.</h2>
+          <p>Jogos curtos, bonitos e brasileiros sem caricatura. A gente prefere terminar um jogo de seis horas que ninguém esquece a prometer um de cem que ninguém termina.</p>
+        </section>
+
+        <span id="jogos" class="ancora" data-p="0.27"></span>
+
+        <article class="cap ficha" data-cap="mare" aria-labelledby="t-mare">
+          <p class="hud"><b>01</b> / 03 · Quebra-cabeça de navegação</p>
+          <h2 id="t-mare" class="titulo-cap">Maré Alta</h2>
+          <p>Você tem um barco, um mapa molhado e seis horas até a maré virar. Cada fase é um trecho dos mangues do Capibaribe que muda de forma quando a água sobe.</p>
+          <dl class="meta">
+            <div><dt>Lançamento</dt><dd>Março de 2021</dd></div>
+            <div><dt>Plataformas</dt><dd>PC, Switch</dd></div>
+            <div><dt>Jogadores</dt><dd>1,2 milhão</dd></div>
+            <div><dt>Duração</dt><dd>6 a 8 horas</dd></div>
+          </dl>
+          <a class="botao" href="#">Ver na loja</a>
+        </article>
+
+        <article class="cap ficha ficha--dir" data-cap="farol" aria-labelledby="t-farol">
+          <p class="hud"><b>02</b> / 03 · Roguelite noturno</p>
+          <h2 id="t-farol" class="titulo-cap">Faroleiro</h2>
+          <p>A noite inteira numa pedra, com um feixe de luz e o mar que não para. O que o farol ilumina fica; o que fica no escuro volta mais forte na próxima noite.</p>
+          <dl class="meta">
+            <div><dt>Lançamento</dt><dd>Outubro de 2023</dd></div>
+            <div><dt>Plataformas</dt><dd>PC, PS5, Xbox, Switch</dd></div>
+            <div><dt>Prêmio</dt><dd>Melhor Jogo Brasileiro, BIG Festival 2023</dd></div>
+            <div><dt>Avaliação</dt><dd>Muito positiva (94%)</dd></div>
+          </dl>
+          <a class="botao" href="#">Ver na loja</a>
+        </article>
+
+        <article class="cap ficha" data-cap="bumba" aria-labelledby="t-bumba">
+          <p class="hud"><b>03</b> / 03 · Ritmo cooperativo, 1 a 4 pessoas</p>
+          <h2 id="t-bumba" class="titulo-cap">Bumba</h2>
+          <p>O boi só dança se a roda inteira acertar o compasso. Feito com mestres de bumba-meu-boi do Maranhão, com trilha gravada ao vivo em São Luís.</p>
+          <dl class="meta">
+            <div><dt>Lançamento</dt><dd>Junho de 2025</dd></div>
+            <div><dt>Plataformas</dt><dd>PC, Switch, iOS, Android</dd></div>
+            <div><dt>Jogadores</dt><dd>2,3 milhões</dd></div>
+            <div><dt>Trilha</dt><dd>42 toadas originais</dd></div>
+          </dl>
+          <a class="botao" href="#">Ver na loja</a>
+        </article>
+
+        <span id="ferro" class="ancora" data-p="0.93"></span>
+        <section class="cap cap--ferro" data-cap="ferro" aria-labelledby="t-ferro">
+          <p class="hud">Em produção · lançamento em 2027</p>
+          <h2 id="t-ferro" class="titulo-cap">Sonho de Ferro</h2>
+          <p>Uma aventura de trem pelo sertão, de Juazeiro a Crato, com uma família que leva a casa inteira num vagão. É o nosso jogo mais longo e o mais pessoal.</p>
+          <div class="contador" aria-label="Tempo até o lançamento"><span data-dias>—</span><small>dias até 2027</small></div>
+          <a class="botao botao--acento" href="#">Adicionar à lista de desejos</a>
+        </section>
+
+      </div>
+    </div>
+
+    <div class="papel">
+      <section class="secao estudio" id="estudio" aria-labelledby="t-estudio">
+        <p class="hud">O estúdio</p>
+        <h2 id="t-estudio" class="titulo-secao" data-palavras>Um estúdio pequeno de propósito.</h2>
+        <ul class="numeros">
+          <li><b data-conta="34">34</b><span>pessoas em 9 estados</span></li>
+          <li><b data-conta="3">3</b><span>jogos lançados</span></li>
+          <li><b data-conta="4.1" data-dec="1">4,1</b><span>milhões de jogadores</span></li>
+          <li><b data-conta="11">11</b><span>prêmios e indicações</span></li>
+        </ul>
+        <div class="cultura">
+          <div><h3>Semana de quatro dias</h3><p>Sexta é dia de jogar o que os outros fazem. Crunch não entra na planilha.</p></div>
+          <div><h3>Recife ou de casa</h3><p>O estúdio fica na Rua do Apolo, no Recife Antigo. Metade do time trabalha de outros oito estados.</p></div>
+          <div><h3>Todo mundo joga o build</h3><p>Toda quinta tem playtest aberto, com café e tapioca. Quem desenha o som opina na fase, e o contrário também vale.</p></div>
+        </div>
+        <h3 class="sub">Quem faz</h3>
+        <ul class="equipe">
+          <li><canvas width="24" height="24" data-retrato="1"></canvas><b>Iara Moura</b><span>Cofundadora, direção criativa</span></li>
+          <li><canvas width="24" height="24" data-retrato="2"></canvas><b>Tomás Rêgo</b><span>Cofundador, engenharia</span></li>
+          <li><canvas width="24" height="24" data-retrato="3"></canvas><b>Bia Albuquerque</b><span>Direção de arte</span></li>
+          <li><canvas width="24" height="24" data-retrato="4"></canvas><b>Davi Nunes</b><span>Som e trilha</span></li>
+          <li><canvas width="24" height="24" data-retrato="5"></canvas><b>Luana Prado</b><span>Produção</span></li>
+          <li><canvas width="24" height="24" data-retrato="6"></canvas><b>Caio Feitosa</b><span>Design de jogo</span></li>
+        </ul>
+      </section>
+
+      <section class="secao vagas" id="vagas" aria-labelledby="t-vagas">
+        <p class="hud">Vagas abertas · 3</p>
+        <h2 id="t-vagas" class="titulo-secao">Venha assentar uns ladrilhos.</h2>
+        <ul class="lista">
+          <li><a href="mailto:vagas@ladrilho.games?subject=Artista%20de%20pixel%20s%C3%AAnior"><span class="lista__nome">Artista de pixel sênior</span><span class="lista__info">Sonho de Ferro · remoto ou Recife · CLT</span><span class="lista__seta" aria-hidden="true">→</span></a></li>
+          <li><a href="mailto:vagas@ladrilho.games?subject=Programa%C3%A7%C3%A3o%20de%20gameplay"><span class="lista__nome">Programador(a) de gameplay, Godot</span><span class="lista__info">Sonho de Ferro · remoto · PJ ou CLT</span><span class="lista__seta" aria-hidden="true">→</span></a></li>
+          <li><a href="mailto:vagas@ladrilho.games?subject=Produ%C3%A7%C3%A3o"><span class="lista__nome">Produtor(a)</span><span class="lista__info">Estúdio · Recife, híbrido · CLT</span><span class="lista__seta" aria-hidden="true">→</span></a></li>
+        </ul>
+        <p class="nota">Não viu a sua vaga? Mande portfólio para <a href="mailto:vagas@ladrilho.games">vagas@ladrilho.games</a>. A gente lê tudo, mesmo quando demora.</p>
+      </section>
+
+      <section class="secao imprensa" id="imprensa" aria-labelledby="t-imprensa">
+        <div>
+          <p class="hud">Imprensa</p>
+          <h2 id="t-imprensa" class="titulo-secao">Kit de imprensa</h2>
+          <p>Logos, capturas em 4K, ficha de cada jogo e fotos do time. Para entrevistas e chaves de análise, escreva para <a href="mailto:imprensa@ladrilho.games">imprensa@ladrilho.games</a>.</p>
+        </div>
+        <a class="botao" href="#">Baixar o kit (ZIP)</a>
+      </section>
+
+      <section class="secao contato" id="contato" aria-labelledby="t-contato">
+        <p class="hud">Cartucho · a newsletter</p>
+        <h2 id="t-contato" class="titulo-secao">Uma carta por mês, com bastidores e builds antes de todo mundo.</h2>
+        <form class="news" action="#" onsubmit="event.preventDefault(); this.classList.add('is-enviado')">
+          <label for="email" class="sr">Seu e-mail</label>
+          <input id="email" type="email" required placeholder="seu@email.com" autocomplete="email">
+          <button class="botao botao--acento" type="submit">Assinar</button>
+          <p class="news__ok" role="status">Pronto, o primeiro Cartucho chega no começo do mês.</p>
+        </form>
+        <address class="enderecos">
+          <div><span class="hud">Fale com a gente</span><a href="mailto:oi@ladrilho.games">oi@ladrilho.games</a></div>
+          <div><span class="hud">Estúdio</span>Rua do Apolo, 181 · Recife Antigo<br>Recife, PE</div>
+          <div><span class="hud">Redes</span><a href="#">Bluesky</a> · <a href="#">Instagram</a> · <a href="#">Discord</a></div>
+        </address>
+      </section>
+
+      <footer class="rodape">
+        <div class="rodape__nome" aria-hidden="true"></div>
+        <p class="sr">Ladrilho Jogos</p>
+        <div class="rodape__base">
+          <span>© 2026 Ladrilho Jogos</span>
+          <span>Empresa fictícia, criada como teste pela Apolo Studio.</span>
+          <a href="#topo">Voltar ao topo ↑</a>
+        </div>
+      </footer>
+    </div>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
